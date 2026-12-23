@@ -4,15 +4,31 @@
 #include "Arduino.h"
 #include <stdint.h>
 #include <string.h>
+#include "core_drivers.h"
 #ifdef _VARIANT_RAK3112_
   #include "esp32-s3/PDM.h" // includes esp32-s3/PDM.h support
+#elif defined(AUDIO_DRIVERS_NRF52)
+  #include "nrf52/PDM.h"
+#elif defined(AUDIO_DRIVERS_ESP32)
+  #include "esp32/PDM.h"
 #else
   #include <PDM.h>
 #endif
 #ifdef _VARIANT_RAK3112_
   #include <ESP_I2S.h> // includes ESP_I2S support
+#elif defined(AUDIO_DRIVERS_NRF52)
+  #include "nrf52/I2S.h"
+#elif defined(AUDIO_DRIVERS_ESP32)
+  #include "esp32/I2S.h"
 #else
   #include <I2S.h>
+#endif
+#if defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED)
+  #include <LittleFS.h>
+  // The PDM library of this core has only one channel, the one that RAK's PDM library calls left
+  enum Channel_Mode { left = 1 };
+  // RAK's Mbed core has this function, this library has it for the other one
+  uint8_t getUniqueSerialNumber(uint8_t *name);
 #endif
 #include <SPI.h>
 #include "tas2560.h"
@@ -39,14 +55,20 @@ extern "C"
 #include "hardware/sync.h"
 #include "pico/bootrom.h"
 }
+#ifdef ARDUINO_ARCH_MBED
 #include <LittleFS_Mbed_RP2040.h>
+#endif
 
 #define PDM_DATA_PIN  7
 #define PDM_CLK_PIN   28
 #define PDM_PWR_PIN   -1
 
 #define BUFFER_SIZE   64
+#ifdef ARDUINO_ARCH_MBED
 #define CYBERON_FILEPATH   MBED_LITTLEFS_FILE_PREFIX "/Cyberon_License.bin"
+#else
+#define CYBERON_FILEPATH   "/Cyberon_License.bin"
+#endif
 #elif defined (_VARIANT_RAK11200_)
 #include <driver/i2s.h>
 #include <Preferences.h>
