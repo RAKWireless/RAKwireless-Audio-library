@@ -50,6 +50,7 @@ else{
   };
 //	Serial.printf("_sampleBit:%d \r\n",_sampleBit);
   i2s_pin_config_t pin_config = {
+    .mck_io_num = I2S_PIN_NO_CHANGE, // 0 is a valid pin: it would put a clock on BOOT0
     .bck_io_num = I2S_BCLK, // Bit Clock.
     .ws_io_num = I2S_LRC,    // Word Select.
     .data_out_num = I2S_DOUT,
@@ -126,6 +127,7 @@ else{
 
   };
   i2s_pin_config_t pin_config = {
+    .mck_io_num = I2S_PIN_NO_CHANGE, // 0 is a valid pin: it would put a clock on BOOT0
     .bck_io_num = I2S_BCLK, // Bit Clock.
     .ws_io_num = I2S_LRC,    // Word Select.
     .data_out_num = I2S_DOUT,

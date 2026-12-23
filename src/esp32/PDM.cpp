@@ -45,6 +45,7 @@ int PDMClass::begin(int channels, long sampleRate)
 	};
   
 	i2s_pin_config_t pin_config = {
+		.mck_io_num = I2S_PIN_NO_CHANGE, // 0 is a valid pin: it would put a clock on BOOT0
 		.bck_io_num = I2S_PIN_NO_CHANGE, // Bit Clock.
 		.ws_io_num = 23,		// Word Select.
 		.data_out_num = I2S_PIN_NO_CHANGE,
@@ -55,10 +56,12 @@ int PDMClass::begin(int channels, long sampleRate)
 		Serial.println("i2s_driver_install: error");
 		return 0;
 	}
-	if (ESP_OK != i2s_set_pin(I2S_NUM_0, &pin_config))
+	// The microphone clock is 64 times the sample rate. At 16 kHz that is 1 MHz, the lower limit of
+	// the microphone's normal mode, and the recording is full of clicks. Use 128 times the sample
+	// rate there. At 8 kHz the microphone works in its low power mode, and 128 times would be 1 MHz.
+	if (sampleRate > 8000 && sampleRate <= 16000)
 	{
-		Serial.println("i2s_set_pin: error");
-		return 0;
+		i2s_set_pdm_rx_down_sample(I2S_NUM_0, I2S_PDM_DSR_16S);
 	}
 	if (channels == 1)
 	{
@@ -69,6 +72,12 @@ int PDMClass::begin(int channels, long sampleRate)
 	}
 	i2s_stop(I2S_NUM_0);
 	i2s_start(I2S_NUM_0);
+	// Connect the pins last: if the clock changes while the microphone starts, sometimes it sends no data
+	if (ESP_OK != i2s_set_pin(I2S_NUM_0, &pin_config))
+	{
+		Serial.println("i2s_set_pin: error");
+		return 0;
+	}
 	return 1;
 }
 
