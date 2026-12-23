@@ -95,7 +95,11 @@ build_flags =
 board_build.filesystem_size = 0.5m
 ```
 
-With this core only the `left` microphone channel is available, not `right` or `stereo`.
+With this core:
+
+- Only the `left` microphone channel is available, not `right` or `stereo`.
+- At 16 kHz `PDM.read()` returns 32 samples at a time instead of 64, so use the value it returns.
+- At 16 kHz the level is 4 times higher than with RAK's Mbed core. Call `PDM.setGain(4)` before `PDM.begin()` to get the same one.
 
 
 ## Examples & Solutions
