@@ -73,6 +73,30 @@ But if you use Arduino 2.0 released version, you can install it in library manag
 
 ![](assets/2.0.jpg)
 
+#### PlatformIO
+
+Use [platform-rakwireless-arduino](https://github.com/RAKWireless/platform-rakwireless-arduino) and add this library to `lib_deps`. It includes the PDM and I2S drivers, so there is no BSP to install:
+
+```ini
+[env:rak4631]
+platform = https://github.com/RAKWireless/platform-rakwireless-arduino.git#v1.0.0
+board = rak4631
+framework = arduino
+lib_deps =
+    rakwireless/RAKwireless-Audio-library
+```
+
+The RAK11300 (`board = rak11310`) uses the PDM and I2S libraries of the arduino-pico core instead. It needs the microphone pins and, to store the license for voice recognition, a file system:
+
+```ini
+build_flags =
+    -D PIN_PDM_DIN=7
+    -D PIN_PDM_CLK=28
+board_build.filesystem_size = 0.5m
+```
+
+With this core only the `left` microphone channel is available, not `right` or `stereo`.
+
 
 ## Examples & Solutions
 

@@ -12,7 +12,12 @@ const uint8_t RAK_CS = SS;
 SPIClass RAKSPI(NRF_SPIM3, RAK_MISO, RAK_SCK, RAK_MOSI);
 #elif defined(_VARIANT_RAK11300_)
 #define BOARD "RAK11300 "
+#ifdef ARDUINO_ARCH_MBED
 MbedSPI RAKSPI(RAK_MISO, RAK_MOSI, RAK_SCK);
+#else
+// The WisBlock SPI pins belong to spi0, spi1 is for the LoRa transceiver
+SPIClassRP2040 RAKSPI(spi0, RAK_MISO, NOPIN, RAK_SCK, RAK_MOSI);
+#endif
 #else
 #define BOARD "RAK11200 "
 SPIClass RAKSPI;
