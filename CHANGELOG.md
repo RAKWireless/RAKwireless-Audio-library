@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-### Fixed (RAK3112)
-
+## 2.0.1 — PlatformIO support & PDM mic noise fix
+- Support PlatformIO and the arduino-pico core
 - **PDM mic noise below 16 kHz.** `PDM.begin()` used the IDF default
   down-sampling mode (`I2S_PDM_DSR_8S`), which clocks the mic at
   64 × fs: 512 kHz at 8 kHz, below the normal-mode clock range of all
