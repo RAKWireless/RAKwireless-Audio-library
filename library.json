@@ -14,6 +14,10 @@
 	"platforms": [
 		"*"
 	],
+	"build": {
+		"libLDFMode": "chain+",
+		"extraScript": "pio_voice_lib.py"
+	},
 	"license": "MIT",
 	"authors": [
 		{
