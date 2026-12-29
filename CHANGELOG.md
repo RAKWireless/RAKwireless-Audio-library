@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Fixed (RAK3112)
+
+- **PDM mic noise below 16 kHz.** `PDM.begin()` used the IDF default
+  down-sampling mode (`I2S_PDM_DSR_8S`), which clocks the mic at
+  64 × fs: 512 kHz at 8 kHz, below the normal-mode clock range of all
+  three RAK1803x mics (RAK18030 from 1.0 MHz, RAK18032 from 1.1 MHz,
+  RAK18031 from 1.2 MHz). Measured on a RAK18032, the quiet-room noise
+  floor was about 16 dB higher than at 16 kHz. Rates below 16 kHz now
+  use `I2S_PDM_DSR_16S` (128 × fs, 1.024 MHz at 8 kHz), which measured
+  the same floor as 16 kHz capture averaged down to 8 kHz. Rates of
+  16 kHz and above are unchanged. 1.024 MHz is still just under the
+  RAK18032's and RAK18031's datasheet minimum; the ESP32-S3 can't clock
+  the mic higher at 8 kHz.
+
 ## 2.0.0 — RAK3112 audio path rewrite; TAS2560 fixes for all boards
 
 The RAK3112 (ESP32-S3) audio path is rewritten against raw ESP-IDF
@@ -9,7 +25,7 @@ TAS2560 support. The TAS2560 amplifier driver, shared by every board,
 gets several fixes from the datasheet (TI SLASE86E); where the datasheet
 and the bench disagreed, the bench won and the code comment says so.
 
-Bench-verified on RAK3112 + RAK19007 + RAK18003 + RAK18030 + RAK18060:
+Bench-verified on RAK3112 + RAK19007 + RAK18003 + RAK18032 + RAK18060:
 stereo WAVs at 8, 16, 22.05, 44.1, 48 and 96 kHz with correct speed and
 left/right, no hiss, silent after playback; mic and speaker running
 together in either start order at 8 and 16 kHz; recording to SD.
